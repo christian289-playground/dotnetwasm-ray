@@ -17,7 +17,8 @@
     <div class="intro">
       <div>
         <h1>레이 트레이서</h1>
-        <p>C#이 빛줄기를 하나씩 계산합니다. 장면을 끌어 돌려 보고, 손을 떼면 점점 선명해지는 모습을 지켜보세요.</p>
+        <p>레이 트레이서는 눈에 닿은 빛이 어디서 왔는지 거꾸로 추적해 화면의 점(픽셀)마다 색을 정하는 프로그램입니다.</p>
+        <p id="preview-help"><strong>그림을 좌우로 끌어 보세요.</strong> 움직임에 바로 반응하도록 일부러 큰 네모로 먼저 그립니다. 손을 떼면 가운데부터 선명해집니다.</p>
       </div>
       <span id="status" role="status">불러오는 중…</span>
     </div>
@@ -27,16 +28,47 @@
         <div class="frame">
           <canvas id="view" width="640" height="400" tabindex="0" role="img"
             aria-label="노을 하늘 아래 체크무늬 바닥 위의 거울 구, 유리 구와 색색의 물체. 끌거나 방향키로 시점을 돌립니다."
-            aria-describedby="view-help"></canvas>
+            aria-describedby="preview-help view-help"></canvas>
           <progress id="progress" max="1" value="0" aria-label="표본 누적 진행률"></progress>
         </div>
         <dl class="readout">
-          <div><dt>상태</dt><dd id="render-state" data-state="loading">준비 중</dd></div>
-          <div><dt>픽셀당 표본</dt><dd id="samples" class="mono">–</dd></div>
-          <div><dt>초당 광선</dt><dd id="speed" class="mono">–</dd></div>
-          <div><dt>계산 시간</dt><dd id="elapsed" class="mono">–</dd></div>
+          <div>
+            <dt>그림 상태</dt>
+            <dd id="render-state" data-state="loading">준비 중</dd>
+            <dd class="hint">‘다듬는 중’에는 표본을 모읍니다. 목표에 도달하면 ‘완성’으로 바뀌고 계산을 멈춥니다.</dd>
+          </div>
+          <div>
+            <dt>픽셀당 표본</dt>
+            <dd id="samples" class="mono">–</dd>
+            <dd class="hint">한 픽셀의 색을 계산한 횟수입니다. 예를 들어 3&nbsp;/&nbsp;64는 목표 64번 중 3번을 마쳤다는 뜻입니다.</dd>
+          </div>
+          <div>
+            <dt>초당 광선</dt>
+            <dd id="speed" class="mono">–</dd>
+            <dd class="hint">1초에 평균 몇 개의 빛줄기를 추적했는지 나타냅니다. 250K는 25만&nbsp;개, 1M은 100만&nbsp;개입니다.</dd>
+          </div>
+          <div>
+            <dt>계산 시간</dt>
+            <dd id="elapsed" class="mono">–</dd>
+            <dd class="hint">지금까지 이 그림을 다듬는 데 쓴 시간입니다. 미리보기와 대기 시간, 별도 속도 측정은 제외합니다.</dd>
+          </div>
         </dl>
-        <p id="view-help" class="hint">끌어서 회전 · 휠이나 두 손가락으로 확대 · 화면을 선택한 뒤 방향키, <kbd>+</kbd> <kbd>-</kbd>, <kbd>R</kbd>(처음 시점)</p>
+        <p id="view-help" class="hint">휠이나 두 손가락으로 확대·축소 · 그림을 선택한 뒤 방향키로 회전, <kbd>+</kbd> <kbd>-</kbd>로 확대·축소, <kbd>R</kbd>로 처음 시점 복원</p>
+
+        <div class="scene-guide">
+          <section>
+            <h2>거울 공과 유리 공은 어떻게 다를까요?</h2>
+            <p>가운데 거울 공에 비친 빨간 공을 찾아보세요. 빛이 거울 표면에서 튕겨 나오는 현상을 <strong>반사</strong>라고 합니다. 앞쪽 유리 공 너머로 바닥의 체크무늬가 휘어 보이는 건 빛이 유리를 드나들 때 꺾이는 <strong>굴절</strong> 때문입니다.</p>
+          </section>
+          <section>
+            <h2>가만히 있어도 왜 그림이 달라지나요?</h2>
+            <p>브라우저가 한 장의 그림을 작은 구역으로 나눠, 공들이 모인 가운데부터 차례로 그립니다. 같은 픽셀도 위치를 조금씩 달리해 여러 번 계산합니다. 이렇게 얻은 색 하나가 <strong>표본</strong>입니다. 표본을 모아 평균을 내면 유리와 그림자의 거친 점들이 줄어듭니다.</p>
+          </section>
+          <section>
+            <h2>시점을 바꾸면 왜 0부터 다시 시작하나요?</h2>
+            <p>보는 방향이 달라지면 같은 픽셀에도 다른 물체가 보일 수 있습니다. 이전 그림이 잔상처럼 남지 않도록 표본을 비우고 새 시점에서 빛의 경로를 다시 찾습니다.</p>
+          </section>
+        </div>
       </section>
 
       <aside class="controls panel" aria-label="장면 설정">
@@ -53,16 +85,19 @@
         <fieldset id="render-controls" disabled>
           <legend>빛과 화질</legend>
           <label for="quality">화질</label>
-          <select id="quality">
+          <select id="quality" aria-describedby="quality-help">
             <option value="fast">빠름 · 480×300, 24표본</option>
             <option value="balanced" selected>균형 · 640×400, 64표본</option>
             <option value="high">선명 · 960×600, 128표본</option>
             <option value="ultra">최고 · 1280×800, 256표본</option>
           </select>
+          <p id="quality-help" class="hint">화질을 높이면 더 많은 픽셀과 표본을 계산합니다. 완성까지 오래 걸리면 ‘빠름’을 선택해 보세요.</p>
           <label for="bounces">반사·굴절 횟수 <output id="bounces-value" for="bounces"></output></label>
-          <input id="bounces" type="range" min="1" max="8" step="1" value="4">
+          <input id="bounces" type="range" min="1" max="8" step="1" value="4" aria-describedby="bounces-help">
+          <p id="bounces-help" class="hint">빛이 튕기거나 꺾일 때 최대 몇 번까지 따라갈지 정합니다. 1회와 4회에서 유리 공을 비교해 보세요.</p>
           <label for="softness">그림자 부드러움 <output id="softness-value" for="softness"></output></label>
-          <input id="softness" type="range" min="0" max="100" step="5" value="50">
+          <input id="softness" type="range" min="0" max="100" step="5" value="50" aria-describedby="softness-help">
+          <p id="softness-help" class="hint">0%에서는 그림자 경계가 또렷합니다. 값을 높이고 바닥에 드리운 그림자가 어떻게 변하는지 살펴보세요.</p>
         </fieldset>
 
         <div class="actions">
@@ -77,8 +112,9 @@
             <a id="mode-interpreter" href="./">인터프리터</a>
             <a id="mode-aot" href="./aot/">AOT 컴파일</a>
           </nav>
-          <p class="hint">같은 C# 코드를 두 방식으로 빌드했습니다. 양쪽에서 측정하면 속도를 비교할 수 있습니다.</p>
-          <button id="benchmark" type="button" disabled>속도 측정</button>
+          <p class="hint">같은 C# 프로그램을 두 방식으로 실행합니다. 인터프리터는 실행 중에 명령을 하나씩 해석하고, AOT는 미리 WebAssembly로 바꿔 둔 코드를 실행합니다.</p>
+          <p id="benchmark-help" class="hint">두 방식에서 각각 ‘속도 측정’을 눌러 보세요. 지금 그림은 잠시 멈추고, 현재 설정과 관계없이 같은 장면을 계산하는 데 걸린 시간을 비교합니다.</p>
+          <button id="benchmark" type="button" aria-describedby="benchmark-help" disabled>속도 측정</button>
           <table>
             <caption>고정 작업: 240×150, 4표본, 반사 4회</caption>
             <thead><tr><th scope="col">방식</th><th scope="col">시간</th><th scope="col">광선 수</th><th scope="col">초당 광선</th></tr></thead>

@@ -1,3 +1,8 @@
+#preview-help strong,
+.scene-guide strong {
+  color: var(--accent);
+}
+
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 320px;
@@ -6,6 +11,7 @@
 }
 
 .stage {
+  container-type: inline-size;
   padding: 12px;
 }
 
@@ -61,8 +67,14 @@
 .readout {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin: 14px 4px 10px;
+  gap: 16px;
+  margin: 14px 4px 16px;
+}
+
+@container (max-width: 660px) {
+  .readout {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .readout dt {
@@ -72,9 +84,12 @@
 
 .readout dd {
   margin: 2px 0 0;
-  font-size: 1rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+}
+
+.readout .hint {
+  margin-top: 6px;
+  text-wrap: pretty;
 }
 
 #render-state[data-state="done"] {
@@ -83,6 +98,26 @@
 
 #view-help {
   margin: 0 4px 2px;
+}
+
+.scene-guide {
+  display: grid;
+  gap: 18px;
+  margin: 16px 4px 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.scene-guide h2 {
+  font-size: 1rem;
+}
+
+.scene-guide p {
+  margin-top: 6px;
+  color: #c7cada;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  text-wrap: pretty;
 }
 
 .controls {
@@ -115,6 +150,10 @@
   margin-top: 6px;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.controls fieldset .hint {
+  margin-bottom: 6px;
 }
 
 .controls output {
@@ -238,9 +277,5 @@
 @media (max-width: 520px) {
   .stage {
     padding: 8px;
-  }
-
-  .readout {
-    grid-template-columns: 1fr 1fr;
   }
 }
