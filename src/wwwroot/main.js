@@ -8,7 +8,6 @@ const QUALITY = {
   ultra: { width: 1280, height: 800, samples: 256 },
 };
 const STATE_LABELS = { preview: '미리보기', refining: '다듬는 중', done: '완성', benchmark: '속도 측정 중', error: '중단됨' };
-const BENCHMARK_KEY = 'wasm-lab:ray:benchmark:v2:';
 
 /** Time slice per call; the page handles input and paints between slices. */
 const SLICE_MS = 24;
@@ -33,6 +32,7 @@ let address;
 let samples = 0;
 let viewDirty = true;
 let previewScale = 4;
+let benchmarkPrefix;
 let benchmarking = false;
 let halted = false;
 let holdUntil = 0;
@@ -214,7 +214,7 @@ function stepBenchmark() {
   const results = loadResults();
   results[mode] = { ms: api.BenchmarkMilliseconds(), rays: api.BenchmarkRays() };
   try {
-    localStorage.setItem(BENCHMARK_KEY + mode, JSON.stringify(results[mode]));
+    localStorage.setItem(benchmarkPrefix + mode, JSON.stringify(results[mode]));
   } catch {
     // Storage can be blocked; the current result is still shown.
   }
@@ -227,7 +227,7 @@ function loadResults() {
   const results = {};
   for (const name of ['interpreter', 'aot']) {
     try {
-      const { ms, rays } = JSON.parse(localStorage.getItem(BENCHMARK_KEY + name)) ?? {};
+      const { ms, rays } = JSON.parse(localStorage.getItem(benchmarkPrefix + name)) ?? {};
       if (Number.isFinite(ms) && ms > 0 && Number.isSafeInteger(rays) && rays > 0) results[name] = { ms, rays };
     } catch {
       // A blocked or damaged entry must not hide the other build's result.
@@ -275,7 +275,7 @@ function bindControls() {
   $('benchmark').addEventListener('click', startBenchmark);
   document.addEventListener('visibilitychange', schedule);
   window.addEventListener('storage', event => {
-    if (event.key === null || event.key.startsWith(BENCHMARK_KEY)) showResults(loadResults());
+    if (event.key === null || event.key.startsWith(benchmarkPrefix)) showResults(loadResults());
   });
 
   const pointers = new Map();
@@ -330,11 +330,14 @@ function bindControls() {
 }
 
 showControlValues();
-showResults(loadResults());
 
 try {
   const dotnet = await boot(import.meta.resolve('./_framework/dotnet.js'));
   api = dotnet.exports.RayLab;
+  // A runtime upgrade can change both the timing and the ray count of the fixed scene.
+  const { productVersion } = dotnet.runtime.runtimeBuildInfo;
+  benchmarkPrefix = `wasm-lab:ray:benchmark:v2:${productVersion}:`;
+  showResults(loadResults());
   // Browsers may restore form values on reload; start from the documented defaults.
   for (const [name, value] of Object.entries(DEFAULTS)) inputs[name].value = value;
   showControlValues();
@@ -342,7 +345,7 @@ try {
   draw = surface(canvas, dotnet.runtime);
   step(); // paint the first preview before announcing readiness
   bindControls();
-  ready();
+  ready(`.NET ${productVersion} 실행 준비 완료`);
 } catch (error) {
   fail(error);
 }

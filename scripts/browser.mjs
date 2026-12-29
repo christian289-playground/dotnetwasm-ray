@@ -26,7 +26,11 @@ export async function verify(test) {
       if (await page.locator('body[data-lab]').count()) {
         await page.waitForSelector('body[data-state]', { timeout: 90000 });
         assert.equal(await page.getAttribute('body', 'data-state'), 'ready', await page.textContent('#status'));
+        const { productVersion, wasmEnableThreads } = await page.evaluate(() => getDotnetRuntime(0).runtimeBuildInfo);
+        assert.match(productVersion, /^11\.0\./, '브라우저가 .NET 11 런타임을 로드하지 않았습니다.');
+        assert.equal(wasmEnableThreads, false, 'Pages에서는 단일 스레드 런타임이 필요합니다.');
         assert.equal(await page.evaluate(() => crossOriginIsolated), false);
+        console.log(`✓ 브라우저 런타임: .NET ${productVersion} · 단일 스레드`);
       }
       for (const width of [390, 1366]) {
         await page.setViewportSize({ width, height: 820 });
