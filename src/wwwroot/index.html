@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>레이 트레이서 · WASM Lab</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" id="webassembly">
+  <script type="importmap"></script>
+  <script type="module" src="main#[.{fingerprint}].js"></script>
+</head>
+<body data-lab="ray">
+  <header id="topbar"></header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>레이 트레이서</h1>
+        <p>C#이 빛줄기를 하나씩 계산합니다. 장면을 끌어 돌려 보고, 손을 떼면 점점 선명해지는 모습을 지켜보세요.</p>
+      </div>
+      <span id="status" role="status">불러오는 중…</span>
+    </div>
+
+    <div class="studio">
+      <section class="stage panel" aria-label="렌더링 결과">
+        <div class="frame">
+          <canvas id="view" width="640" height="400" tabindex="0" role="img"
+            aria-label="노을 하늘 아래 체크무늬 바닥 위의 거울 구, 유리 구와 색색의 물체. 끌거나 방향키로 시점을 돌립니다."
+            aria-describedby="view-help"></canvas>
+          <progress id="progress" max="1" value="0" aria-label="표본 누적 진행률"></progress>
+        </div>
+        <dl class="readout">
+          <div><dt>상태</dt><dd id="render-state" data-state="loading">준비 중</dd></div>
+          <div><dt>픽셀당 표본</dt><dd id="samples" class="mono">–</dd></div>
+          <div><dt>초당 광선</dt><dd id="speed" class="mono">–</dd></div>
+          <div><dt>계산 시간</dt><dd id="elapsed" class="mono">–</dd></div>
+        </dl>
+        <p id="view-help" class="hint">끌어서 회전 · 휠이나 두 손가락으로 확대 · 화면을 선택한 뒤 방향키, <kbd>+</kbd> <kbd>-</kbd>, <kbd>R</kbd>(처음 시점)</p>
+      </section>
+
+      <aside class="controls panel" aria-label="장면 설정">
+        <fieldset id="camera-controls" disabled>
+          <legend>시점</legend>
+          <label for="yaw">좌우 회전 <output id="yaw-value" for="yaw"></output></label>
+          <input id="yaw" type="range" min="-180" max="180" step="1" value="14">
+          <label for="pitch">내려다보는 각도 <output id="pitch-value" for="pitch"></output></label>
+          <input id="pitch" type="range" min="2" max="70" step="1" value="10">
+          <label for="distance">거리 <output id="distance-value" for="distance"></output></label>
+          <input id="distance" type="range" min="5.5" max="14" step="0.1" value="8">
+        </fieldset>
+
+        <fieldset id="render-controls" disabled>
+          <legend>빛과 화질</legend>
+          <label for="quality">화질</label>
+          <select id="quality">
+            <option value="fast">빠름 · 480×300, 24표본</option>
+            <option value="balanced" selected>균형 · 640×400, 64표본</option>
+            <option value="high">선명 · 960×600, 128표본</option>
+            <option value="ultra">최고 · 1280×800, 256표본</option>
+          </select>
+          <label for="bounces">반사·굴절 횟수 <output id="bounces-value" for="bounces"></output></label>
+          <input id="bounces" type="range" min="1" max="8" step="1" value="4">
+          <label for="softness">그림자 부드러움 <output id="softness-value" for="softness"></output></label>
+          <input id="softness" type="range" min="0" max="100" step="5" value="50">
+        </fieldset>
+
+        <div class="actions">
+          <button id="reset" type="button" disabled>처음 상태로</button>
+          <button id="save" type="button" class="primary" disabled>PNG 저장</button>
+        </div>
+        <p id="save-message" class="hint" role="status"></p>
+
+        <section class="runtime" aria-labelledby="runtime-title">
+          <h2 id="runtime-title">실행 방식</h2>
+          <nav class="modes" aria-label="실행 방식 바꾸기">
+            <a id="mode-interpreter" href="./">인터프리터</a>
+            <a id="mode-aot" href="./aot/">AOT 컴파일</a>
+          </nav>
+          <p class="hint">같은 C# 코드를 두 방식으로 빌드했습니다. 양쪽에서 측정하면 속도를 비교할 수 있습니다.</p>
+          <button id="benchmark" type="button" disabled>속도 측정</button>
+          <table>
+            <caption>고정 작업: 240×150, 4표본, 반사 4회</caption>
+            <thead><tr><th scope="col">방식</th><th scope="col">시간</th><th scope="col">광선 수</th><th scope="col">초당 광선</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">인터프리터</th><td id="bench-interpreter-time">–</td><td id="bench-interpreter-rays">–</td><td id="bench-interpreter-speed">–</td></tr>
+              <tr><th scope="row">AOT</th><td id="bench-aot-time">–</td><td id="bench-aot-rays">–</td><td id="bench-aot-speed">–</td></tr>
+            </tbody>
+          </table>
+          <p id="bench-verdict" class="hint" role="status"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

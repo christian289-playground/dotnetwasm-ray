@@ -1,0 +1,246 @@
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  align-items: start;
+}
+
+.stage {
+  padding: 12px;
+}
+
+/* The gradient echoes the scene while the runtime is still loading. */
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(#141a3d, #5d3566 22%, #d77b55 27%, #3a3142 28%, #15171f);
+}
+
+#view {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+#view:active {
+  cursor: grabbing;
+}
+
+#view:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+
+#progress {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 3px;
+  appearance: none;
+  border: 0;
+  background: transparent;
+}
+
+#progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+#progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+#progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 14px 4px 10px;
+}
+
+.readout dt {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.readout dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#render-state[data-state="done"] {
+  color: var(--good);
+}
+
+#view-help {
+  margin: 0 4px 2px;
+}
+
+.controls {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+}
+
+.controls fieldset {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.controls legend,
+.runtime h2 {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.controls label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.controls output {
+  color: var(--text);
+  font-family: var(--mono);
+}
+
+.controls input[type="range"] {
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+}
+
+.controls select {
+  width: 100%;
+  min-height: 42px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.actions button,
+#benchmark {
+  min-height: 44px;
+}
+
+#save-message:empty,
+#bench-verdict:empty {
+  display: none;
+}
+
+#save-message {
+  margin-top: -10px;
+  overflow-wrap: anywhere;
+}
+
+.runtime {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.runtime h2 {
+  margin-bottom: 0;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.modes a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.modes a:hover {
+  color: var(--text);
+}
+
+.modes a[aria-current="page"] {
+  background: var(--raised);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.runtime table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.runtime caption {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: left;
+}
+
+.runtime th,
+.runtime td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.runtime thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.runtime th:first-child {
+  text-align: left;
+}
+
+#bench-verdict {
+  color: var(--good);
+}
+
+@media (max-width: 880px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .stage {
+    padding: 8px;
+  }
+
+  .readout {
+    grid-template-columns: 1fr 1fr;
+  }
+}
